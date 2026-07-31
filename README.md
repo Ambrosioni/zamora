@@ -38,13 +38,18 @@ A diferencia del Partido Liberal civilista urbano, que buscaba el cambio elector
 
 ## 📁 Archivos del Repositorio
 
-* `index.html` / `grafo_hist_rico_de_ezequiel_zamora.html`: Aplicación web Single Page completa.
+* `index.html`: Aplicación web Single Page completa (optimizada para GitHub Pages).
 * `zamora.jpeg`: Imagen base del retrato histórico de Ezequiel Zamora.
 * `Investigación Histórica Ezequiel Zamora.docx`: Documento original de investigación histórica documental.
 * `README.md`: Documentación principal del proyecto.
 
 ---
 
-## 🛠️ Ejecución Local
+## 🛠️ Ejecución Local y Despliegue en GitHub Pages
 
-No requiere instalación de dependencias ni servidores. Simplemente abre `index.html` o `grafo_hist_rico_de_ezequiel_zamora.html` en cualquier navegador web moderno (Chrome, Safari, Edge, Firefox).
+1. **Local**: Simplemente abre `index.html` en cualquier navegador web moderno.
+2. **GitHub Pages**:
+   - Ve a **Settings > Pages** en tu repositorio en GitHub.
+   - En **Source**, selecciona `Deploy from a branch`.
+   - Elige la rama `main` y carpeta `/ (root)`.
+   - Guarda los cambios y tu sitio estará en línea en un par de minutos.
