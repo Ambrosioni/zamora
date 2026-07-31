@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Ezequiel Zamora: Grafo Histórico e Investigación Interactiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vis.js Network for interactive graphing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/standalone/umd/vis-network.min.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        amber: {
+                            450: '#f09a13',
+                        },
+                        zamora: {
+                            red: '#991b1b',
+                            gold: '#d97706',
+                            blue: '#1e3a8a',
+                            dark: '#0f172a',
+                            card: '#1e293b'
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        #mynetwork {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 70%, #020617 100%);
+            border-radius: 1rem;
+        }
+        /* Grid overlay on canvas for sci-fi / knowledge graph feel */
+        .graph-container {
+            position: relative;
+            background-image: radial-gradient(rgba(217, 119, 6, 0.07) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97706;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-600 via-red-600 to-amber-400 p-0.5 shadow-lg shadow-amber-900/30">
+                    <div class="w-full h-full bg-slate-950 rounded-full flex items-center justify-center">
+                        <i class="fa-solid font-bold text-amber-500 fa-diagram-project"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-cinzel text-lg sm:text-xl font-bold tracking-wide text-amber-400">Ezequiel Zamora</h1>
+                    <p class="text-xs text-slate-400">Grafo de Red de Conocimiento, Acción Militar y Proyecto Político</p>
+                </div>
+            </div>
+
+            <!-- Navigation Badges & Stats -->
+            <div class="flex items-center gap-2 sm:gap-4 text-xs font-medium overflow-x-auto max-w-full pb-1 sm:pb-0 scrollbar-none flex-nowrap sm:flex-wrap">
+                <a href="#grafo" class="shrink-0 px-3.5 py-2 min-h-[44px] rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-nodes"></i> Red de Grafo
+                </a>
+                <a href="#linea-tiempo" class="shrink-0 px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Línea de Tiempo
+                </a>
+                <a href="#santa-ines" class="shrink-0 px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-chess-board"></i> Santa Inés
+                </a>
+                <a href="#fisonomia" class="shrink-0 px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-gear"></i> Mitos vs Realidad
+                </a>
+                <a href="#quiz" class="shrink-0 px-3.5 py-2 min-h-[44px] rounded-lg bg-red-900/30 text-red-300 border border-red-800/40 hover:bg-red-900/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-graduation-cap"></i> Quiz
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+
+        <!-- Hero Section con Retrato y Resumen Histórico -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-gradient-to-r from-slate-900 via-slate-900/90 to-amber-950/30 border border-slate-800 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+            <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-amber-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Columna Texto General -->
+            <div class="lg:col-span-7 space-y-4 z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider">
+                    <i class="fa-solid fa-landmark"></i> Investigación Histórica del Siglo XIX
+                </div>
+                <h2 class="font-cinzel text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                    " General del Pueblo Soberano "
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Ezequiel Zamora Correa (1817-1860) trasciende la figura del caudillo tradicional para convertirse en el líder cívico-militar de la insurrección campesina y la Guerra Federal. Su proyecto articuló la demanda de democratización de la tierra, eliminación de la usura y soberanía popular bajo el célebre lema <span class="text-amber-400 font-semibold">«¡Tierra y Hombres Libres!»</span>.
+                </p>
+
+                <!-- Quick Highlights -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                        <div class="text-amber-400 font-bold text-sm">1 feb 1817</div>
+                        <div class="text-slate-400">Nacimiento en Cúa</div>
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                        <div class="text-amber-400 font-bold text-sm">10 dic 1859</div>
+                        <div class="text-slate-400">Victoria en Santa Inés</div>
+                    </div>
+                    <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                        <div class="text-amber-400 font-bold text-sm">10 ene 1860</div>
+                        <div class="text-slate-400">Muerte en San Carlos</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Foto General Zamora -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center z-10">
+                <div class="relative group max-w-sm w-full">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-amber-500 to-red-600 rounded-2xl blur opacity-30 group-hover:opacity-60 transition duration-500"></div>
+                    <div class="relative bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-xl">
+                        <img 
+                            src="zamora.jpeg" 
+                            alt="Retrato del General Ezequiel Zamora" 
+                            class="w-full h-72 sm:h-80 object-cover object-top filter brightness-105 contrast-105"
+                            onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Ezequiel_Zamora1.jpg/800px-Ezequiel_Zamora1.jpg';"
+                        />
+                        <div class="p-3 bg-slate-900/90 backdrop-blur border-t border-slate-800 text-center">
+                            <p class="text-xs font-semibold text-amber-300">General Ezequiel Zamora</p>
+                            <p class="text-[11px] text-slate-400">Jefe del Ejército Federal de Occidente</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grafo Histórico Interactivo Section -->
+        <section id="grafo" class="space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-cinzel text-2xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-circle-nodes text-amber-500"></i> Red de Grafo Fluido e Interactivo
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Navega por los nodos flotantes. Haz clic en las esferas para explorar sucesos, conceptos y debates. Puedes arrastrar nodos o hacer zoom.
+                    </p>
+                </div>
+
+                <!-- Graph Filter Buttons -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <button onclick="filterGraph('all')" class="filter-btn active px-3.5 py-2 min-h-[44px] rounded-lg bg-amber-500 text-slate-950 font-semibold shadow hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-category="all" aria-label="Mostrar todos los nodos">
+                        Todos
+                    </button>
+                    <button onclick="filterGraph('origenes')" class="filter-btn px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-category="origenes" aria-label="Filtrar por Orígenes y Formación">
+                        🔵 Orígenes
+                    </button>
+                    <button onclick="filterGraph('militar')" class="filter-btn px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-category="militar" aria-label="Filtrar por Campañas Militares">
+                        🔴 Campañas
+                    </button>
+                    <button onclick="filterGraph('politica')" class="filter-btn px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-category="politica" aria-label="Filtrar por Proyecto Político">
+                        🟢 Proyecto Político
+                    </button>
+                    <button onclick="filterGraph('historiografia')" class="filter-btn px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-category="historiografia" aria-label="Filtrar por Historiografía">
+                        🟡 Historiografía
+                    </button>
+                </div>
+            </div>
+
+            <!-- Container for Graph + Drawer Info Panel -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-auto lg:h-[680px]">
+                
+                <!-- Vis Network Container -->
+                <div class="lg:col-span-8 h-[450px] sm:h-[550px] lg:h-full bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden relative shadow-2xl graph-container">
+                    <div id="mynetwork"></div>
+
+                    <!-- Canvas Floating Controls Bar -->
+                    <div class="absolute top-4 right-4 flex flex-col gap-2 z-20">
+                        <button onclick="zoomInGraph()" class="w-10 h-10 rounded-xl bg-slate-900/90 text-amber-400 border border-slate-700 hover:bg-slate-800 hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 flex items-center justify-center shadow-lg transition" title="Acercar Zoom" aria-label="Acercar mapa de red">
+                            <i class="fa-solid fa-plus text-sm"></i>
+                        </button>
+                        <button onclick="zoomOutGraph()" class="w-10 h-10 rounded-xl bg-slate-900/90 text-amber-400 border border-slate-700 hover:bg-slate-800 hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 flex items-center justify-center shadow-lg transition" title="Alejar Zoom" aria-label="Alejar mapa de red">
+                            <i class="fa-solid fa-minus text-sm"></i>
+                        </button>
+                        <button onclick="resetGraphView()" class="w-10 h-10 rounded-xl bg-slate-900/90 text-amber-400 border border-slate-700 hover:bg-slate-800 hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 flex items-center justify-center shadow-lg transition" title="Ajustar Red" aria-label="Ajustar vista del grafo">
+                            <i class="fa-solid fa-compress text-sm"></i>
+                        </button>
+                        <button id="toggle-physics-btn" onclick="togglePhysics()" class="w-10 h-10 rounded-xl bg-slate-900/90 text-amber-400 border border-slate-700 hover:bg-slate-800 hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 flex items-center justify-center shadow-lg transition" title="Pausar/Reanudar Flotación" aria-label="Pausar o reanudar animación de red">
+                            <i class="fa-solid fa-pause text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- Graph Legend Overlay -->
+                    <div class="absolute bottom-4 left-4 bg-slate-950/85 backdrop-blur border border-slate-800 px-3.5 py-2 rounded-xl text-[11px] text-slate-300 flex flex-wrap items-center gap-3 shadow-xl max-w-[calc(100%-2rem)]">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-600 shadow-[0_0_8px_#ef4444] inline-block"></span> Zamora (Núcleo)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6] inline-block"></span> Orígenes</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e] inline-block"></span> Militar</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] inline-block"></span> Político</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 shadow-[0_0_8px_#f59e0b] inline-block"></span> Historiografía</span>
+                    </div>
+                </div>
+
+                <!-- Dynamic Node Detail Panel -->
+                <div class="lg:col-span-4 h-auto min-h-[320px] lg:h-full bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between overflow-y-auto shadow-xl">
+                    <div id="node-detail-container" class="space-y-4">
+                        <div class="border-b border-slate-800 pb-3 flex items-center justify-between">
+                            <span id="detail-category" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase tracking-wider">
+                                Nodo Seleccionado
+                            </span>
+                            <span class="text-xs text-slate-500">Documentación Documentada</span>
+                        </div>
+
+                        <div>
+                            <h4 id="detail-title" class="font-cinzel text-xl font-bold text-white mb-1">
+                                Ezequiel Zamora Correa
+                            </h4>
+                            <p id="detail-subtitle" class="text-xs text-amber-400 font-medium mb-3">
+                                Selecciona cualquier nodo o enlace flotante para examinar los detalles históricos.
+                            </p>
+                            <div id="detail-body" class="text-xs sm:text-sm text-slate-300 leading-relaxed space-y-3">
+                                <p>Haz clic en los nodos de la red para desplegar la información:</p>
+                                <ul class="list-disc pl-4 space-y-1 text-slate-400 text-xs">
+                                    <li><strong class="text-blue-400">Hub Orígenes:</strong> Blancos de orilla, pulpería de Villa de Cura y Ley del 10 de Abril de 1834.</li>
+                                    <li><strong class="text-rose-400">Hub Militar:</strong> Alzamiento de 1846, Batalla de Santa Inés y Sitio de San Carlos.</li>
+                                    <li><strong class="text-emerald-400">Hub Proyecto:</strong> Tierras y Hombres Libres, horror a la oligarquía y sufragio universal.</li>
+                                    <li><strong class="text-amber-400">Hub Historiografía:</strong> Positivismo de Vallenilla Lanz vs Revisionismo de Brito Figueroa.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div id="detail-quote-box" class="hidden bg-slate-950 p-3.5 rounded-xl border border-slate-800/80 text-xs italic text-amber-200/90">
+                            <i class="fa-solid fa-quote-left text-amber-500/40 text-base mr-1"></i>
+                            <span id="detail-quote">"¡Tierra y Hombres Libres! ¡Elección Popular! ¡Horror a la Oligarquía!"</span>
+                        </div>
+                    </div>
+
+                    <div id="detail-footer" class="pt-4 border-t border-slate-800 text-[11px] text-slate-500 flex items-center justify-between">
+                        <span>Fuente: Investigación Documental</span>
+                        <span id="detail-tag" class="text-amber-500">Siglo XIX Venezolano</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Línea de Tiempo Cronológica e Histórica Section -->
+        <section id="linea-tiempo" class="space-y-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs text-amber-400 font-semibold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Cronología Histórica (1817 - 1860)
+                    </div>
+                    <h3 class="font-cinzel text-2xl font-bold text-white flex items-center gap-2">
+                        Línea del Tiempo Secuencial e Interactiva
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Explora la trayectoria vital y militar de Ezequiel Zamora. Haz clic en cualquier hito para enfocarlo automáticamente en la Red de Grafo.
+                    </p>
+                </div>
+
+                <!-- Timeline Filters -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <button onclick="filterTimeline('all')" class="tl-filter-btn active px-3.5 py-2 min-h-[44px] rounded-lg bg-amber-500 text-slate-950 font-semibold shadow hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-tlcat="all" aria-label="Mostrar todos los hitos (1817-1860)">
+                        Todos (1817-1860)
+                    </button>
+                    <button onclick="filterTimeline('origenes')" class="tl-filter-btn px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-tlcat="origenes" aria-label="Filtrar por Orígenes (1817-1845)">
+                        🔵 Orígenes (1817-1845)
+                    </button>
+                    <button onclick="filterTimeline('insurreccion')" class="tl-filter-btn px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-tlcat="insurreccion" aria-label="Filtrar por Alzamiento (1846-1848)">
+                        🟡 Alzamiento (1846-1848)
+                    </button>
+                    <button onclick="filterTimeline('guerra')" class="tl-filter-btn px-3.5 py-2 min-h-[44px] rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition" data-tlcat="guerra" aria-label="Filtrar por Guerra Federal (1859-1860)">
+                        🔴 Guerra Federal (1859-1860)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Timeline Track & Carousel Container -->
+            <div class="relative overflow-hidden">
+                <div class="overflow-x-auto pb-4 pt-2 scrollbar-thin scrollbar-thumb-slate-700 snap-x snap-mandatory">
+                    <div id="timeline-track" class="flex gap-4 min-w-[1100px] px-2 relative">
+                        <!-- Connecting Line across timeline items -->
+                        <div class="absolute top-1/2 left-0 right-0 h-0.5 bg-gradient-to-r from-blue-600 via-amber-500 to-red-600 -translate-y-8 z-0 opacity-40"></div>
+
+                        <!-- Milestone Item 1 -->
+                        <div onclick="selectTimelineItem('blancos_orilla', this)" class="tl-card group flex-1 snap-start min-w-[270px] sm:min-w-[320px] bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-300 cursor-pointer relative z-10 hover:-translate-y-1 shadow-lg" data-tlcat="origenes">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-cinzel font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">1 Feb 1817</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>
+                            </div>
+                            <h4 class="font-cinzel text-sm font-bold text-white group-hover:text-amber-300 transition">Nacimiento en Cúa</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Hijo de Alejandro Zamora y Paula Correa. Clasificados como «Blancos de orilla» en los valles del Tuy.</p>
+                            <div class="mt-3 text-[11px] text-blue-400 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-circle-nodes"></i> Ver en Grafo
+                            </div>
+                        </div>
+
+                        <!-- Milestone Item 2 -->
+                        <div onclick="selectTimelineItem('ley_1834', this)" class="tl-card group flex-1 snap-start min-w-[270px] sm:min-w-[320px] bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-300 cursor-pointer relative z-10 hover:-translate-y-1 shadow-lg" data-tlcat="origenes">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-cinzel font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">10 Apr 1834</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>
+                            </div>
+                            <h4 class="font-cinzel text-sm font-bold text-white group-hover:text-amber-300 transition">Ley del 10 de Abril</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Promulgación de la ley sobre libertad de contratos que desató la usura y el remate de tierras campesinas.</p>
+                            <div class="mt-3 text-[11px] text-blue-400 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-circle-nodes"></i> Ver en Grafo
+                            </div>
+                        </div>
+
+                        <!-- Milestone Item 3 -->
+                        <div onclick="selectTimelineItem('pulperia', this)" class="tl-card group flex-1 snap-start min-w-[270px] sm:min-w-[320px] bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-300 cursor-pointer relative z-10 hover:-translate-y-1 shadow-lg" data-tlcat="origenes">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-cinzel font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">1838 - 1845</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6]"></span>
+                            </div>
+                            <h4 class="font-cinzel text-sm font-bold text-white group-hover:text-amber-300 transition">Pulpería en Villa de Cura</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Establece su comercio. Espacio de debate sociopolítico con campesinos, peones y lectores de 'El Venezolano'.</p>
+                            <div class="mt-3 text-[11px] text-blue-400 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-circle-nodes"></i> Ver en Grafo
+                            </div>
+                        </div>
+
+                        <!-- Milestone Item 4 -->
+                        <div onclick="selectTimelineItem('insurreccion_1846', this)" class="tl-card group flex-1 snap-start min-w-[270px] sm:min-w-[320px] bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-300 cursor-pointer relative z-10 hover:-translate-y-1 shadow-lg" data-tlcat="insurreccion">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-cinzel font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">1 Sep 1846</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_#f59e0b]"></span>
+                            </div>
+                            <h4 class="font-cinzel text-sm font-bold text-white group-hover:text-amber-300 transition">Insurrección Campesina</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Grito de Guambra. Alzamiento armado proclamando por primera vez «¡Tierra y Hombres Libres!».</p>
+                            <div class="mt-3 text-[11px] text-amber-400 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-circle-nodes"></i> Ver en Grafo
+                            </div>
+                        </div>
+
+                        <!-- Milestone Item 5 -->
+                        <div onclick="selectTimelineItem('grito_coro', this)" class="tl-card group flex-1 snap-start min-w-[270px] sm:min-w-[320px] bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-300 cursor-pointer relative z-10 hover:-translate-y-1 shadow-lg" data-tlcat="guerra">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-cinzel font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">22 Feb 1859</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
+                            </div>
+                            <h4 class="font-cinzel text-sm font-bold text-white group-hover:text-amber-300 transition">Grito de la Federación</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Desembarco en La Vela de Coro. Zamora asume la conducción del Ejército Federal de Occidente.</p>
+                            <div class="mt-3 text-[11px] text-red-400 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-circle-nodes"></i> Ver en Grafo
+                            </div>
+                        </div>
+
+                        <!-- Milestone Item 6 -->
+                        <div onclick="selectTimelineItem('santa_ines', this)" class="tl-card group flex-1 snap-start min-w-[270px] sm:min-w-[320px] bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-300 cursor-pointer relative z-10 hover:-translate-y-1 shadow-lg" data-tlcat="guerra">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-cinzel font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">10 Dec 1859</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
+                            </div>
+                            <h4 class="font-cinzel text-sm font-bold text-white group-hover:text-amber-300 transition">Batalla de Santa Inés</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Magna victoria táctica sobre las tropas conservadoras mediante una retirada simulada en 3 líneas defensivas.</p>
+                            <div class="mt-3 text-[11px] text-red-400 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-circle-nodes"></i> Ver en Grafo
+                            </div>
+                        </div>
+
+                        <!-- Milestone Item 7 -->
+                        <div onclick="selectTimelineItem('san_carlos', this)" class="tl-card group flex-1 snap-start min-w-[270px] sm:min-w-[320px] bg-slate-950 border border-slate-800 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-300 cursor-pointer relative z-10 hover:-translate-y-1 shadow-lg" data-tlcat="guerra">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-cinzel font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">10 Jan 1860</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]"></span>
+                            </div>
+                            <h4 class="font-cinzel text-sm font-bold text-white group-hover:text-amber-300 transition">Muerte en San Carlos</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">Muerte del General Zamora por un disparo fatal en la cabeza mientras inspeccionaba las trincheras avanzadas.</p>
+                            <div class="mt-3 text-[11px] text-red-400 flex items-center gap-1 font-medium">
+                                <i class="fa-solid fa-circle-nodes"></i> Ver en Grafo
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="santa-ines" class="space-y-6 bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs text-red-400 font-semibold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-shield-halved"></i> 10 de Diciembre de 1859
+                    </div>
+                    <h3 class="font-cinzel text-2xl font-bold text-white">
+                        La Batalla de Santa Inés: Genio Táctico de Zamora
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400">
+                        Considerada una de las operaciones bélicas más brillantes de Hispanoamérica en el siglo XIX. Estrategia de defensa en profundidad basada en una retirada simulada.
+                    </p>
+                </div>
+                <div class="px-4 py-2 rounded-xl bg-red-950/40 border border-red-800/40 text-right">
+                    <span class="block text-xs text-slate-400">Fuerza Federal vs Conservadora</span>
+                    <span class="text-sm font-bold text-red-400">Ejército Federal de Occidente</span>
+                </div>
+            </div>
+
+            <!-- Visual 3-Stage Defensive Line Flow -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <!-- Línea 1 -->
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 relative overflow-hidden group hover:border-red-500/50 transition">
+                    <div class="flex items-center justify-between">
+                        <span class="w-8 h-8 rounded-full bg-red-900/50 text-red-400 font-bold flex items-center justify-center text-sm border border-red-700">1</span>
+                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Vanguardia</span>
+                    </div>
+                    <h4 class="font-cinzel text-lg font-bold text-amber-400">Toma-Panda</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Posición adelantada destinada a contener el embate inicial del ejército centralista del Gral. Pedro Estanislao Ramos.
+                    </p>
+                    <div class="p-2.5 bg-slate-900 rounded-lg text-[11px] text-slate-400 border border-slate-800">
+                        <strong class="text-slate-200">Misión:</strong> Desgastar las columnas enemigas y efectuar un repliegue ordenado y simulado para atraer al enemigo a la trampa.
+                    </div>
+                </div>
+
+                <!-- Línea 2 -->
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 relative overflow-hidden group hover:border-amber-500/50 transition">
+                    <div class="flex items-center justify-between">
+                        <span class="w-8 h-8 rounded-full bg-amber-900/50 text-amber-400 font-bold flex items-center justify-center text-sm border border-amber-700">2</span>
+                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Emboscada y Fuego Cruzado</span>
+                    </div>
+                    <h4 class="font-cinzel text-lg font-bold text-amber-400">La Encrucijada y El Trapiche</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Línea intermedia atrincherada con fosos, empalizadas y tiradores expertos apostados estratégicamente en el frondoso bosque.
+                    </p>
+                    <div class="p-2.5 bg-slate-900 rounded-lg text-[11px] text-slate-400 border border-slate-800">
+                        <strong class="text-slate-200">Misión:</strong> Canalizar y desarticular la caballería centralista destruyendo su cohesión en un corredor de fuego de varios kilómetros.
+                    </div>
+                </div>
+
+                <!-- Línea 3 -->
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 relative overflow-hidden group hover:border-emerald-500/50 transition">
+                    <div class="flex items-center justify-between">
+                        <span class="w-8 h-8 rounded-full bg-emerald-900/50 text-emerald-400 font-bold flex items-center justify-center text-sm border border-emerald-700">3</span>
+                        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Resistencia y Contraataque</span>
+                    </div>
+                    <h4 class="font-cinzel text-lg font-bold text-amber-400">Caserío de Santa Inés</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Posición principal con trincheras reforzadas, artillería y reservas continentadas preparadas para el golpe final.
+                    </p>
+                    <div class="p-2.5 bg-slate-900 rounded-lg text-[11px] text-slate-400 border border-slate-800">
+                        <strong class="text-slate-200">Resultado:</strong> Al culminar el agotamiento enemigo, Zamora lanzó un contraataque envolvente devastador, logrando una victoria decisiva.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fisonomía Real vs Mitos e Iconografía Histórica -->
+        <section id="fisonomia" class="space-y-6">
+            <div>
+                <h3 class="font-cinzel text-2xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-eye text-amber-500"></i> Fisonomía Real vs. Reconstrucción Iconográfica
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    Análisis documental entre la descripción judicial de 1847 y la construcción simbólica de los siglos XX y XXI.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Tarjeta 1: Expediente Judicial Real -->
+                <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-file-contract"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-cinzel text-lg font-bold text-white">Filiación Judicial (1847)</h4>
+                            <p class="text-[11px] text-amber-400">Juzgado de Primera Instancia de San Luis de Cura</p>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-300 italic bg-slate-950 p-3.5 rounded-xl border border-slate-800 leading-relaxed">
+                        «Se certifica que los signos fisonómicos del reo fugado Ezequiel Zamora son: <strong class="text-amber-300 font-semibold">Pelo rubio pasudo y bastante poblado, color blanco y algo catire, frente pequeña, ojos azules y hundidos</strong>, nariz larga perfilada, boca pequeña, labios delgados, <strong class="text-amber-300 font-semibold">barba roja y escasa</strong>, estatura regular, cuerpo delgado...»
+                    </p>
+
+                    <ul class="text-xs text-slate-300 space-y-2">
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-amber-400"></i>
+                            <span><strong>Origen del apodo:</strong> Denominado popularmente «El Catire Zamora».</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-amber-400"></i>
+                            <span><strong>Testimonio de Villanueva (1898):</strong> Ojos azules penetrantes, rostro anguloso, firmeza y agilidad.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Tarjeta 2: Ideologización Iconográfica -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                        <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-palette"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-cinzel text-lg font-bold text-white">Reconstrucción Simbólica (Siglos XX–XXI)</h4>
+                            <p class="text-[11px] text-slate-400">Evolución de la memoria visual del Estado</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-xs text-slate-300">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <strong class="text-amber-400 block mb-1">Guzmanato (1870–1888):</strong>
+                            Invisibilización pictórica deliberada. El Liberalismo Amarillo prefirió el culto a la Independencia (Bolívar, Páez) para evitar el reclamo igualitario y redistributivo de Zamora.
+                        </div>
+
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <strong class="text-amber-400 block mb-1">Alegoría del Kepí y el Sombrero de Cogollo:</strong>
+                            Superposición gráfica del sombrero campesino sobre el kepí militar federal, simbolizando la fusión ideológica entre el pueblo en armas y la vanguardia patriota.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Educativo / Autoevaluación -->
+        <section id="quiz" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs text-amber-400 font-semibold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-graduation-cap"></i> Módulo de Autoevaluación
+                    </div>
+                    <h3 class="font-cinzel text-2xl font-bold text-white">
+                        Pon a prueba tus conocimientos sobre Zamora
+                    </h3>
+                </div>
+                <div id="quiz-score" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+                    Puntaje: <span class="text-amber-400 font-bold">0 / 4</span>
+                </div>
+            </div>
+
+            <!-- Quiz Container -->
+            <div id="quiz-container" class="space-y-6">
+                <!-- Pregunta 1 -->
+                <div class="quiz-card space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800" data-correct="2">
+                    <p class="text-sm font-semibold text-slate-200">1. ¿A qué estamento socio-racial colonial pertenecía la familia Zamora Correa?</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <button onclick="checkAnswer(this, 1)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">A) Mantuanos terratenientes</button>
+                        <button onclick="checkAnswer(this, 2)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">B) Blancos de orilla</button>
+                        <button onclick="checkAnswer(this, 3)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">C) Esclavos libertos</button>
+                        <button onclick="checkAnswer(this, 4)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">D) Aristocracia mercantil goda</button>
+                    </div>
+                </div>
+
+                <!-- Pregunta 2 -->
+                <div class="quiz-card space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800" data-correct="3">
+                    <p class="text-sm font-semibold text-slate-200">2. ¿Cuál ley jurídica promulgada en 1834 detonó la ruina de miles de pequeños agricultores e impulsó la usura agraria?</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <button onclick="checkAnswer(this, 1)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">A) Ley de Manumisión</button>
+                        <button onclick="checkAnswer(this, 2)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">B) Decreto de Guerra a Muerte</button>
+                        <button onclick="checkAnswer(this, 3)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">C) Ley del 10 de Abril sobre Libertad de Contratos</button>
+                        <button onclick="checkAnswer(this, 4)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">D) Tratado de Coche</button>
+                    </div>
+                </div>
+
+                <!-- Pregunta 3 -->
+                <div class="quiz-card space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800" data-correct="1">
+                    <p class="text-sm font-semibold text-slate-200">3. En la Batalla de Santa Inés (1859), ¿cuál fue la clave táctica empleada por el General Zamora?</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <button onclick="checkAnswer(this, 1)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">A) Defensa en profundidad con retirada fingida en 3 líneas</button>
+                        <button onclick="checkAnswer(this, 2)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">B) Carga frontal masiva de caballería sobre campo abierto</button>
+                        <button onclick="checkAnswer(this, 3)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">C) Sitio prolongado por hambre y sed</button>
+                        <button onclick="checkAnswer(this, 4)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">D) Combate naval militar en el río Apure</button>
+                    </div>
+                </div>
+
+                <!-- Pregunta 4 -->
+                <div class="quiz-card space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800" data-correct="4">
+                    <p class="text-sm font-semibold text-slate-200">4. Historiográficamente, ¿cuál fue la verdadera orientación ideológica documentada de Ezequiel Zamora?</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <button onclick="checkAnswer(this, 1)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">A) Monárquico conservador pezista</button>
+                        <button onclick="checkAnswer(this, 2)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">B) Socialista marxista de colectivización estatal</button>
+                        <button onclick="checkAnswer(this, 3)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">C) Anarquista disolvente del Estado</button>
+                        <button onclick="checkAnswer(this, 4)" class="quiz-opt p-3 text-left rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/50 transition">D) Liberal radical y agrario republicano</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-3">
+            <div class="flex items-center justify-center gap-2 text-amber-400 font-cinzel font-bold text-sm">
+                <span>«¡TIERRA Y HOMBRES LIBRES!»</span>
+                <span class="text-slate-700">•</span>
+                <span>GENERAL DEL PUEBLO SOBERANO</span>
+            </div>
+            <p class="text-xs text-slate-400">Plataforma Educativa para la Investigación Histórica de Ezequiel Zamora</p>
+            <p class="text-[11px] text-slate-600 max-w-2xl mx-auto leading-relaxed">
+                Desarrollado con rigor científico a partir de la investigación documental ([Investigación Histórica Ezequiel Zamora.docx](file:///C:/Users/Ambrosioni/Desktop/Grafo_ezequiel/Investigación%20Histórica%20Ezequiel%20Zamora.docx)), expedientes judiciales de 1847 e historiografía académica (Federico Brito Figueroa, Laureano Vallenilla Lanz, ANH).
+            </p>
+            <div class="pt-2">
+                <a href="#grafo" class="text-xs text-amber-500/80 hover:text-amber-400 font-medium inline-flex items-center gap-1 transition">
+                    <i class="fa-solid fa-arrow-up"></i> Volver al inicio
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data and Network Graph Logic -->
+    <script>
+        // Data Store for Node Details
+        const nodeDataStore = {
+            'zamora': {
+                title: 'Ezequiel Zamora Correa',
+                subtitle: 'General del Pueblo Soberano (1817 - 1860)',
+                category: 'Núcleo Central',
+                categoryStyle: 'bg-red-500/20 text-red-300 border-red-500/30',
+                body: `
+                    <p>Nacido en Cúa el 1 de febrero de 1817. Hijo de José Alejandro Zamora (soldado patriota) y Paula Correa. Se formó en la Escuela Lancasteriana de Caracas y de forma autodidacta en la sociabilidad mercantil de Villa de Cura.</p>
+                    <p class="mt-2">Comandante en Jefe del Ejército Federal de Occidente en la Guerra Federal (1859-1863) y líder insurreccional de la rebelión campesina de 1846.</p>
+                `,
+                quote: '«¡Tierra y Hombres Libres! ¡Elección Popular! ¡Horror a la Oligarquía!»'
+            },
+            'hub_origenes': {
+                title: 'Hub: Orígenes y Formación Socio-Estructural',
+                subtitle: 'Eje de Contexto Colonial y Decimonónico',
+                category: 'Categoría Principal',
+                categoryStyle: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+                body: `
+                    <p>Contempla las raíces de Zamora como «blanco de orilla», su tienda de víveres en Villa de Cura como centro sociopolítico y el impacto devastador de la Ley del 10 de Abril de 1834 sobre los pequeños cosecheros agrarios.</p>
+                `,
+                quote: '«Sensibilización popular ante las desigualdades de casta y la usura mercantil.»'
+            },
+            'blancos_orilla': {
+                title: 'Blancos de Orilla',
+                subtitle: 'Origen Socio-Estructural Colonial',
+                category: 'Orígenes y Formación',
+                categoryStyle: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+                body: `
+                    <p>Estrato social colonial y decimonónico de hispanodescendientes sin títulos nobiliarios ni latifundios. Desligados de los mantuanos ("godos") y expuestos al recelo de las élites terratenientes.</p>
+                    <p class="mt-2">Esta condición social sensibilizó a Zamora ante las tensiones raciales y la exclusión de las clases populares.</p>
+                `,
+                quote: '«Ocupaban un espacio intermedio en la pirámide social, expuestos al menosprecio de las élites mantuanas.»'
+            },
+            'pulperia': {
+                title: 'La Pulpería de Villa de Cura',
+                subtitle: 'Centro de Sociabilidad Política (1840-1846)',
+                category: 'Orígenes y Formación',
+                categoryStyle: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+                body: `
+                    <p>Tienda de víveres y comercio de ganado propiedad de Zamora en Villa de Cura (Aragua). Conectaba el centro del país con los Llanos.</p>
+                    <p class="mt-2">Espacio clave donde peones, arrendatarios y pequeños cosecheros leían el periódico <em>El Venezolano</em> y debatían la crisis de deudas agrarias.</p>
+                `,
+                quote: '«La pulpería trascendió su función mercantil para erigirse en un centro de debate sociopolítico regional.»'
+            },
+            'ley_1834': {
+                title: 'Ley del 10 de Abril de 1834',
+                subtitle: 'Libertad de Contratos y Usura',
+                category: 'Orígenes y Formación',
+                categoryStyle: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+                body: `
+                    <p>Normativa promovida por la Oligarquía Conservadora que eliminó la regulación de tasas de interés, permitiendo cobros usurarios por casas crediticias.</p>
+                    <p class="mt-2">Causó el remate masivo de haciendas, la ruina de cosecheros y el reestablecimiento de la servidumbre por deudas sobre el peonaje.</p>
+                `,
+                quote: '«Provocó la ruina de miles de pequeños cosecheros y el recrudecimiento de la servidumbre por deudas.»'
+            },
+            'hub_militar': {
+                title: 'Hub: Campañas y Estrategia Militar',
+                subtitle: 'Guerra Irregular y Concentración Táctica',
+                category: 'Categoría Principal',
+                categoryStyle: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                body: `
+                    <p>Abarca desde la Insurrección Campesina de Guambra (1846) hasta el Desembarco en Coro (1859), la magistral victoria de Santa Inés y el fatídico Sitio de San Carlos.</p>
+                `,
+                quote: '«Transformación de partidas campesinas inarticuladas en un ejército disciplinado.»'
+            },
+            'insurreccion_1846': {
+                title: 'Insurrección Campesina de 1846',
+                subtitle: 'Grito de Guambra',
+                category: 'Campañas Militares',
+                categoryStyle: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                body: `
+                    <p>Alzamiento armado en septiembre de 1846 originado tras la inhabilitación electoral del Partido Liberal. Zamora asume el mando militar proclamando «Tierra y Hombres Libres».</p>
+                    <p class="mt-2">Capturado en marzo de 1847 y condenado a muerte, logró fugarse de Maracay con ayuda de su madre Paula Correa y redes populares.</p>
+                `,
+                quote: '«Aquí fue donde las masas campesinas le otorgaron el título de General del Pueblo Soberano.»'
+            },
+            'grito_coro': {
+                title: 'Grito de la Federación (1859)',
+                subtitle: 'Desembarco en La Vela de Coro',
+                category: 'Campañas Militares',
+                categoryStyle: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                body: `
+                    <p>Tras el estallido del 20 de febrero de 1859 por Tirso Salaverría, Zamora desembarca desde Curazao en La Vela de Coro el 22 de febrero.</p>
+                    <p class="mt-2">Organiza el Ejército Federal de Occidente imponiendo estricta disciplina militar contra el pillaje y unificando las partidas campesinas.</p>
+                `,
+                quote: '«Convirtió la rebelión regional en un conflicto socio-político de alcance nacional.»'
+            },
+            'santa_ines': {
+                title: 'Batalla de Santa Inés',
+                subtitle: '10 de Diciembre de 1859 - Barinas',
+                category: 'Campañas Militares',
+                categoryStyle: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                body: `
+                    <p>Magna victoria militar del Ejército Federal frente al ejército centralista del General Pedro Estanislao Ramos.</p>
+                    <p class="mt-2">Zamora atrajo al enemigo mediante una retirada simulada a través de tres líneas defensivas en profundidad: Toma-Panda, La Encrucijada/El Trapiche y el Caserío de Santa Inés.</p>
+                `,
+                quote: '«Una de las operaciones tácticas más depuradas del siglo XIX hispanoamericano.»'
+            },
+            'san_carlos': {
+                title: 'Sitio de San Carlos y Muerte',
+                subtitle: '10 de Enero de 1860',
+                category: 'Campañas Militares',
+                categoryStyle: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+                body: `
+                    <p>Mientras inspeccionaba las trincheras avanzadas en el centro de San Carlos (Cojedes), Zamora recibió un disparo fatal en la cabeza.</p>
+                    <p class="mt-2">Su muerte desplazó el mando del movimiento federal hacia sectores moderados (Falcón y Guzmán Blanco), frenando la radicalidad agraria.</p>
+                `,
+                quote: '«La historiografía debate entre una bala enemiga o un magnicidio urdido por facciones moderadas del propio campo federal.»'
+            },
+            'hub_politica': {
+                title: 'Hub: Proyecto Socio-Político Radical',
+                subtitle: 'Igualitarismo y Reforma Agraria',
+                category: 'Categoría Principal',
+                categoryStyle: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                body: `
+                    <p>Consignas y medidas gubernativas de sustitución del latifundismo colonial por la pequeña propiedad rural campesina y el sufragio universal.</p>
+                `,
+                quote: '«La traducción popular del ideario liberal desde las necesidades orgánicas del campesinado.»'
+            },
+            'tierra_hombres': {
+                title: '«¡Tierra y Hombres Libres!»',
+                subtitle: 'Consigna Agraria Central',
+                category: 'Proyecto Político',
+                categoryStyle: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                body: `
+                    <p>Núcleo de la propuesta agraria zamorana. Exigía la abolición del latifundismo, el cese del cobro de arriendos rurales y la garantía de jornadas mínimas para peones.</p>
+                    <p class="mt-2">Dictó decretos asignando 5 leguas de tierra para uso común de los habitantes de cada pueblo.</p>
+                `,
+                quote: '«Democratización de la tierra y erradicación de las formas de servidumbre encubierta.»'
+            },
+            'horror_oligarquia': {
+                title: '«¡Horror a la Oligarquía!»',
+                subtitle: 'Categoría de Clase',
+                category: 'Proyecto Político',
+                categoryStyle: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                body: `
+                    <p>Lema de demarcación social contra la casta de comerciantes usureros, especuladores de haberes militares y latifundistas que usaban el aparato estatal para arruinar a los productores.</p>
+                `,
+                quote: '«Rechazo visceral a la acumulación especulativa y a la usura sobre el campesinado.»'
+            },
+            'eleccion_popular': {
+                title: '«Elección Popular»',
+                subtitle: 'Soberanía Popular Directa',
+                category: 'Proyecto Político',
+                categoryStyle: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+                body: `
+                    <p>Reivindicación del sufragio universal, directo y secreto, oponiéndose al voto censitario de las constituciones de 1830 y 1858 que restringían la ciudadanía por rentas o bienes.</p>
+                `,
+                quote: '«Erradicación del voto censitario restringido para lograr la igualdad política real.»'
+            },
+            'hub_historiografia': {
+                title: 'Hub: Historiografía y Debates',
+                subtitle: 'Debate de Paradigmas Históricos',
+                category: 'Categoría Principal',
+                categoryStyle: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                body: `
+                    <p>Análisis de las distintas corrientes interpretativas sobre Zamora: Positivismo, Revisionismo Agrario y Desmitificación Académica.</p>
+                `,
+                quote: '«Evolución del pensamiento historiográfico venezolano del siglo XX y XXI.»'
+            },
+            'hist_positivismo': {
+                title: 'Escuela Positivista',
+                subtitle: 'Vallenilla Lanz & Gil Fortoul',
+                category: 'Debate Historiográfico',
+                categoryStyle: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                body: `
+                    <p>Laureano Vallenilla Lanz (<em>Cesarismo Democrático</em>) catalogó a Zamora como el continuador del proceso «igualitarista» desencadenado por Boves, encarnando la figura del caudillo necesario.</p>
+                `,
+                quote: '«Igualitarismo popular derivado de las masas anárquicas que buscan un conductor.»'
+            },
+            'hist_brito': {
+                title: 'Revisionismo Agrario',
+                subtitle: 'Federico Brito Figueroa',
+                category: 'Debate Historiográfico',
+                categoryStyle: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                body: `
+                    <p>En <em>Tiempo de Ezequiel Zamora</em> (1955), Brito Figueroa argumentó que la gesta zamorana fue la primera revolución antifeudal y agraria de Venezuela, con un programa socio-económico estructurado.</p>
+                `,
+                quote: '«Primera revolución agraria estructurada contra la usura y el latifundismo.»'
+            },
+            'hist_liberalismo_radical': {
+                title: 'Liberal Agrario Radical',
+                subtitle: 'Desmitificación Académica (ANH)',
+                category: 'Debate Historiográfico',
+                categoryStyle: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+                body: `
+                    <p>La historiografía académica señala que calificar a Zamora de "socialista marxista" es un anacronismo. Zamora promovió la democratización de la propiedad privada para hacer propietarios a los peones, no la colectivización del Estado.</p>
+                `,
+                quote: '«Un exponente del liberalismo radical agrario y la democratización del suelo.»'
+            }
+        };
+
+        // Network Variables
+        let network = null;
+        let nodesDataSet = null;
+        let edgesDataSet = null;
+        let isPhysicsEnabled = true;
+
+        function initGraph() {
+            const container = document.getElementById('mynetwork');
+
+            // Modern Dot/Sphere Nodes Topology (3-Tier Tree Mesh Hierarchy)
+            const rawNodes = [
+                // Tier 1: Central Core Node
+                { 
+                    id: 'zamora', 
+                    label: 'Ezequiel Zamora\n(General del Pueblo)', 
+                    group: 'central', 
+                    shape: 'dot', 
+                    size: 42,
+                    font: { size: 16, color: '#ffffff', face: 'Cinzel', strokeWidth: 4, strokeColor: '#020617', bold: true },
+                    shadow: { enabled: true, color: 'rgba(239, 68, 68, 0.6)', size: 25, x: 0, y: 0 }
+                },
+
+                // Tier 2: Category Hub Nodes
+                { 
+                    id: 'hub_origenes', 
+                    label: 'ORÍGENES Y\nFORMACIÓN', 
+                    group: 'hub_origenes', 
+                    shape: 'dot', 
+                    size: 28,
+                    font: { size: 13, color: '#93c5fd', face: 'Plus Jakarta Sans', strokeWidth: 3, strokeColor: '#0f172a', bold: true },
+                    shadow: { enabled: true, color: 'rgba(59, 130, 246, 0.5)', size: 18 }
+                },
+                { 
+                    id: 'hub_militar', 
+                    label: 'ACCIÓN MILITAR\nY CAMPAÑAS', 
+                    group: 'hub_militar', 
+                    shape: 'dot', 
+                    size: 28,
+                    font: { size: 13, color: '#fca5a5', face: 'Plus Jakarta Sans', strokeWidth: 3, strokeColor: '#0f172a', bold: true },
+                    shadow: { enabled: true, color: 'rgba(244, 63, 94, 0.5)', size: 18 }
+                },
+                { 
+                    id: 'hub_politica', 
+                    label: 'PROYECTO\nSOCIO-POLÍTICO', 
+                    group: 'hub_politica', 
+                    shape: 'dot', 
+                    size: 28,
+                    font: { size: 13, color: '#6ee7b7', face: 'Plus Jakarta Sans', strokeWidth: 3, strokeColor: '#0f172a', bold: true },
+                    shadow: { enabled: true, color: 'rgba(16, 185, 129, 0.5)', size: 18 }
+                },
+                { 
+                    id: 'hub_historiografia', 
+                    label: 'HISTORIOGRAFÍA\nY MITOS', 
+                    group: 'hub_historiografia', 
+                    shape: 'dot', 
+                    size: 28,
+                    font: { size: 13, color: '#fcd34d', face: 'Plus Jakarta Sans', strokeWidth: 3, strokeColor: '#0f172a', bold: true },
+                    shadow: { enabled: true, color: 'rgba(245, 158, 11, 0.5)', size: 18 }
+                },
+
+                // Tier 3: Leaf Satellites (Orígenes)
+                { id: 'blancos_orilla', label: 'Blancos de Orilla', group: 'origenes', shape: 'dot', size: 18 },
+                { id: 'pulperia', label: 'Pulpería de\nVilla de Cura', group: 'origenes', shape: 'dot', size: 18 },
+                { id: 'ley_1834', label: 'Ley 10 de Abril 1834\n(Usura Agraria)', group: 'origenes', shape: 'dot', size: 18 },
+
+                // Tier 3: Leaf Satellites (Militar)
+                { id: 'insurreccion_1846', label: 'Insurrección 1846\n(Guambra)', group: 'militar', shape: 'dot', size: 18 },
+                { id: 'grito_coro', label: 'Grito de Coro\n1859', group: 'militar', shape: 'dot', size: 18 },
+                { id: 'santa_ines', label: 'Batalla de\nSanta Inés (1859)', group: 'militar', shape: 'dot', size: 22 },
+                { id: 'san_carlos', label: 'Sitio de San Carlos\ny Muerte (1860)', group: 'militar', shape: 'dot', size: 18 },
+
+                // Tier 3: Leaf Satellites (Proyecto Político)
+                { id: 'tierra_hombres', label: '«¡Tierra y\nHombres Libres!»', group: 'politica', shape: 'dot', size: 22 },
+                { id: 'horror_oligarquia', label: '«¡Horror a la\nOligarquía!»', group: 'politica', shape: 'dot', size: 18 },
+                { id: 'eleccion_popular', label: 'Elección Popular\n(Sufragio)', group: 'politica', shape: 'dot', size: 18 },
+
+                // Tier 3: Leaf Satellites (Historiografía)
+                { id: 'hist_positivismo', label: 'Positivismo\n(Vallenilla Lanz)', group: 'historiografia', shape: 'dot', size: 18 },
+                { id: 'hist_brito', label: 'Revisionismo\n(Brito Figueroa)', group: 'historiografia', shape: 'dot', size: 18 },
+                { id: 'hist_liberalismo_radical', label: 'Liberal Agrario\nRadical (ANH)', group: 'historiografia', shape: 'dot', size: 18 }
+            ];
+
+            const rawEdges = [
+                // Core Connections to Hubs
+                { from: 'zamora', to: 'hub_origenes', width: 3, color: { color: '#3b82f6', opacity: 0.8 } },
+                { from: 'zamora', to: 'hub_militar', width: 3, color: { color: '#f43f5e', opacity: 0.8 } },
+                { from: 'zamora', to: 'hub_politica', width: 3, color: { color: '#10b981', opacity: 0.8 } },
+                { from: 'zamora', to: 'hub_historiografia', width: 3, color: { color: '#f59e0b', opacity: 0.8 } },
+
+                // Orígenes Network Edges
+                { from: 'hub_origenes', to: 'blancos_orilla', width: 1.5 },
+                { from: 'hub_origenes', to: 'pulperia', width: 1.5 },
+                { from: 'hub_origenes', to: 'ley_1834', width: 1.5 },
+                { from: 'ley_1834', to: 'pulperia', width: 1, dashes: true, label: 'Crisis' },
+
+                // Militar Network Edges
+                { from: 'hub_militar', to: 'insurreccion_1846', width: 1.5 },
+                { from: 'hub_militar', to: 'grito_coro', width: 1.5 },
+                { from: 'hub_militar', to: 'santa_ines', width: 2 },
+                { from: 'hub_militar', to: 'san_carlos', width: 1.5 },
+                { from: 'insurreccion_1846', to: 'tierra_hombres', width: 1, dashes: true },
+                { from: 'grito_coro', to: 'santa_ines', width: 1 },
+                { from: 'santa_ines', to: 'san_carlos', width: 1 },
+
+                // Proyecto Político Network Edges
+                { from: 'hub_politica', to: 'tierra_hombres', width: 2 },
+                { from: 'hub_politica', to: 'horror_oligarquia', width: 1.5 },
+                { from: 'hub_politica', to: 'eleccion_popular', width: 1.5 },
+
+                // Historiografía Network Edges
+                { from: 'hub_historiografia', to: 'hist_positivismo', width: 1.5 },
+                { from: 'hub_historiografia', to: 'hist_brito', width: 1.5 },
+                { from: 'hub_historiografia', to: 'hist_liberalismo_radical', width: 1.5 }
+            ];
+
+            nodesDataSet = new vis.DataSet(rawNodes);
+            edgesDataSet = new vis.DataSet(rawEdges);
+
+            const data = {
+                nodes: nodesDataSet,
+                edges: edgesDataSet
+            };
+
+            const options = {
+                nodes: {
+                    font: {
+                        color: '#cbd5e1',
+                        size: 12,
+                        face: 'Plus Jakarta Sans',
+                        strokeWidth: 3,
+                        strokeColor: '#0f172a'
+                    },
+                    borderWidth: 2,
+                    shadow: {
+                        enabled: true,
+                        size: 10,
+                        x: 0,
+                        y: 0
+                    }
+                },
+                edges: {
+                    color: {
+                        color: 'rgba(148, 163, 184, 0.3)',
+                        highlight: '#f59e0b',
+                        hover: '#38bdf8'
+                    },
+                    font: { size: 9, color: '#64748b', strokeWidth: 2, strokeColor: '#020617' },
+                    smooth: {
+                        type: 'curvedCW',
+                        roundness: 0.15
+                    }
+                },
+                groups: {
+                    central: {
+                        color: { background: '#dc2626', border: '#f59e0b', highlight: { background: '#ef4444', border: '#fef08a' } }
+                    },
+                    hub_origenes: {
+                        color: { background: '#2563eb', border: '#60a5fa', highlight: { background: '#3b82f6', border: '#bfdbfe' } }
+                    },
+                    hub_militar: {
+                        color: { background: '#e11d48', border: '#fda4af', highlight: { background: '#f43f5e', border: '#ffe4e6' } }
+                    },
+                    hub_politica: {
+                        color: { background: '#059669', border: '#6ee7b7', highlight: { background: '#10b981', border: '#a7f3d0' } }
+                    },
+                    hub_historiografia: {
+                        color: { background: '#d97706', border: '#fcd34d', highlight: { background: '#f59e0b', border: '#fef08a' } }
+                    },
+                    origenes: {
+                        color: { background: '#1e3a8a', border: '#3b82f6', highlight: { background: '#2563eb', border: '#93c5fd' } }
+                    },
+                    militar: {
+                        color: { background: '#881337', border: '#f43f5e', highlight: { background: '#be123c', border: '#fca5a5' } }
+                    },
+                    politica: {
+                        color: { background: '#064e3b', border: '#10b981', highlight: { background: '#047857', border: '#6ee7b7' } }
+                    },
+                    historiografia: {
+                        color: { background: '#78350f', border: '#f59e0b', highlight: { background: '#b45309', border: '#fcd34d' } }
+                    }
+                },
+                physics: {
+                    solver: 'forceAtlas2Based',
+                    forceAtlas2Based: {
+                        gravitationalConstant: -75,
+                        centralGravity: 0.015,
+                        springLength: 110,
+                        springConstant: 0.08,
+                        damping: 0.4,
+                        avoidOverlap: 0.75
+                    },
+                    maxVelocity: 50,
+                    minVelocity: 0.1,
+                    stabilization: {
+                        enabled: true,
+                        iterations: 120,
+                        updateInterval: 25
+                    }
+                },
+                interaction: {
+                    hover: true,
+                    tooltipDelay: 100,
+                    zoomView: true
+                }
+            };
+
+            network = new vis.Network(container, data, options);
+
+            // Click Event Listener for Details Drawer
+            network.on("click", function (params) {
+                if (params.nodes.length > 0) {
+                    const nodeId = params.nodes[0];
+                    displayNodeDetails(nodeId);
+                }
+            });
+        }
+
+        // Display Detailed Node Data in Right Drawer
+        function displayNodeDetails(nodeId) {
+            const data = nodeDataStore[nodeId];
+            if (!data) return;
+
+            document.getElementById('detail-title').innerText = data.title;
+            document.getElementById('detail-subtitle').innerText = data.subtitle;
+            document.getElementById('detail-category').innerText = data.category;
+            document.getElementById('detail-category').className = `px-2.5 py-0.5 rounded-full text-[11px] font-semibold border uppercase tracking-wider ${data.categoryStyle}`;
+            document.getElementById('detail-body').innerHTML = data.body;
+            
+            const quoteBox = document.getElementById('detail-quote-box');
+            if (data.quote) {
+                document.getElementById('detail-quote').innerText = data.quote;
+                quoteBox.classList.remove('hidden');
+            } else {
+                quoteBox.classList.add('hidden');
+            }
+        }
+
+        // Filter Graph Category
+        function filterGraph(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-500', 'text-slate-950', 'font-semibold');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+
+            const activeBtn = document.querySelector(`[data-category="${category}"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+                activeBtn.classList.add('bg-amber-500', 'text-slate-950', 'font-semibold');
+            }
+
+            if (!nodesDataSet) return;
+
+            const allNodes = nodesDataSet.get();
+            allNodes.forEach(node => {
+                if (category === 'all' || node.group === category || node.group === `hub_${category}` || node.group === 'central') {
+                    nodesDataSet.update({ id: node.id, hidden: false });
+                } else {
+                    nodesDataSet.update({ id: node.id, hidden: true });
+                }
+            });
+        }
+
+        // Canvas Zoom & Control Helpers
+        function zoomInGraph() {
+            if (network) {
+                const currentScale = network.getScale();
+                network.moveTo({ scale: currentScale * 1.25, animation: { duration: 300 } });
+            }
+        }
+
+        function zoomOutGraph() {
+            if (network) {
+                const currentScale = network.getScale();
+                network.moveTo({ scale: currentScale * 0.8, animation: { duration: 300 } });
+            }
+        }
+
+        function resetGraphView() {
+            if (network) {
+                network.fit({ animation: { duration: 800, easingFunction: 'easeInOutQuad' } });
+            }
+        }
+
+        function togglePhysics() {
+            isPhysicsEnabled = !isPhysicsEnabled;
+            if (network) {
+                network.setOptions({ physics: { enabled: isPhysicsEnabled } });
+            }
+            const btn = document.getElementById('toggle-physics-btn');
+            if (isPhysicsEnabled) {
+                btn.innerHTML = `<i class="fa-solid fa-pause text-sm"></i>`;
+                btn.title = "Pausar Flotación";
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-play text-sm"></i>`;
+                btn.title = "Reanudar Flotación";
+            }
+        }
+
+        // Interactive Quiz Logic
+        let currentScore = 0;
+        const answeredQuestions = new Set();
+
+        function checkAnswer(buttonEl, selectedOption) {
+            const quizCard = buttonEl.closest('.quiz-card');
+            const questionIndex = Array.from(document.querySelectorAll('.quiz-card')).indexOf(quizCard);
+
+            if (answeredQuestions.has(questionIndex)) return;
+
+            const correctAnswer = parseInt(quizCard.dataset.correct);
+            const options = quizCard.querySelectorAll('.quiz-opt');
+
+            options.forEach((opt, idx) => {
+                opt.disabled = true;
+                if (idx + 1 === correctAnswer) {
+                    opt.classList.add('bg-emerald-900/60', 'border-emerald-500', 'text-emerald-200');
+                }
+            });
+
+            if (selectedOption === correctAnswer) {
+                buttonEl.classList.add('bg-emerald-900/80', 'border-emerald-400');
+                currentScore++;
+            } else {
+                buttonEl.classList.add('bg-red-900/80', 'border-red-500', 'text-red-200');
+            }
+
+            answeredQuestions.add(questionIndex);
+            document.getElementById('quiz-score').innerHTML = `Puntaje: <span class="text-amber-400 font-bold">${currentScore} / 4</span>`;
+        }
+
+        // Timeline Interactivity Helpers
+        function filterTimeline(category) {
+            const buttons = document.querySelectorAll('.tl-filter-btn');
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-tlcat') === category) {
+                    btn.classList.remove('bg-slate-800', 'text-slate-300');
+                    btn.classList.add('active', 'bg-amber-500', 'text-slate-950', 'font-semibold');
+                } else {
+                    btn.classList.remove('active', 'bg-amber-500', 'text-slate-950', 'font-semibold');
+                    btn.classList.add('bg-slate-800', 'text-slate-300');
+                }
+            });
+
+            const cards = document.querySelectorAll('.tl-card');
+            cards.forEach(card => {
+                const cat = card.getAttribute('data-tlcat');
+                if (category === 'all' || cat === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function selectTimelineItem(nodeId, element) {
+            document.querySelectorAll('.tl-card').forEach(c => {
+                c.classList.remove('border-amber-500', 'shadow-amber-900/40', 'bg-slate-900');
+                c.classList.add('border-slate-800', 'bg-slate-950');
+            });
+            if (element) {
+                element.classList.remove('border-slate-800', 'bg-slate-950');
+                element.classList.add('border-amber-500', 'shadow-amber-900/40', 'bg-slate-900');
+            }
+
+            if (network && nodeId) {
+                network.selectNodes([nodeId]);
+                network.focus(nodeId, {
+                    scale: 1.3,
+                    animation: {
+                        duration: 800,
+                        easingFunction: 'easeInOutQuad'
+                    }
+                });
+                displayNodeDetails(nodeId);
+                document.getElementById('grafo').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Window Load Event
+        window.onload = function () {
+            initGraph();
+            displayNodeDetails('zamora');
+        };
+    </script>
+</body>
+</html>

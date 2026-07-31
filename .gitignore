@@ -1,0 +1,13 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+investigacion_raw.txt
+
+# Development / Agent Artifacts (Excluding from production repository)
+.gemini/
+.impeccable/
+PRODUCT.md
+DESIGN.md
+*.docx
