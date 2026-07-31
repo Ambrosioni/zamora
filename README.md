@@ -40,7 +40,7 @@ A diferencia del Partido Liberal civilista urbano, que buscaba el cambio elector
 
 * `index.html` / `grafo_hist_rico_de_ezequiel_zamora.html`: Aplicación web Single Page completa.
 * `zamora.jpeg`: Imagen base del retrato histórico de Ezequiel Zamora.
-* `investigacion_historica.md`: Documento de investigación histórica documental completo.
+* `Investigación Histórica Ezequiel Zamora.docx`: Documento original de investigación histórica documental.
 * `README.md`: Documentación principal del proyecto.
 
 ---

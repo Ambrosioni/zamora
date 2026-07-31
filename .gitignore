@@ -4,10 +4,10 @@ Thumbs.db
 *.tmp
 *.log
 investigacion_raw.txt
+investigacion_historica.md
 
 # Development / Agent Artifacts (Excluding from production repository)
 .gemini/
 .impeccable/
 PRODUCT.md
 DESIGN.md
-*.docx
